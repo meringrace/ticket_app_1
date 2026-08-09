@@ -1,0 +1,8 @@
+command:
+  - "streamlit"
+  - "run"
+  - "app.py"
+
+env:
+  - name: "LAKEBASE_INSTANCE_NAME"
+    value: "support-tickets-db" # must match the instance/project name you created
