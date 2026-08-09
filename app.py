@@ -1,49 +1,30 @@
 import os
-import uuid
-
 import psycopg2
 import psycopg2.extras
 import streamlit as st
-from databricks.sdk import WorkspaceClient
 
 st.set_page_config(page_title="Support Tickets", layout="wide")
 
-# Set this to the name of the Lakebase database instance/project you created.
-INSTANCE_NAME = os.environ.get("LAKEBASE_INSTANCE_NAME", "support-tickets-db")
 STATUSES = ["open", "in_progress", "resolved"]
 
 
-@st.cache_resource
-def get_workspace_client():
-    return WorkspaceClient()
-
-
 def get_connection():
-    """Open a fresh Postgres connection using a short-lived OAuth token.
-
-    Works both when PGHOST/PGUSER are auto-injected (app has a Lakebase
-    resource attached) and when they're not (falls back to the SDK).
+    """Connect to Lakebase Postgres using environment variables.
+    
+    The app has a Lakebase resource attached, so credentials are auto-injected.
     """
-    w = get_workspace_client()
-
-    host = os.environ.get("PGHOST")
-    if not host:
-        instance = w.database.get_database_instance(name=INSTANCE_NAME)
-        host = instance.read_write_dns
-
-    user = os.environ.get("PGUSER") or os.environ.get("DATABRICKS_CLIENT_ID")
-
-    cred = w.database.generate_database_credential(
-        request_id=str(uuid.uuid4()),
-        instance_names=[INSTANCE_NAME],
-    )
-
+    # Use DATABASE_URL if available, otherwise build from components
+    conn_string = os.environ.get("DATABASE_URL")
+    if conn_string:
+        return psycopg2.connect(conn_string)
+    
+    # Build connection from individual env vars
     return psycopg2.connect(
-        host=host,
+        host=os.environ.get("PGHOST", "localhost"),
         port=int(os.environ.get("PGPORT", 5432)),
         dbname=os.environ.get("PGDATABASE", "databricks_postgres"),
-        user=user,
-        password=cred.token,
+        user=os.environ.get("PGUSER", "postgres"),
+        password=os.environ.get("PGPASSWORD", ""),
         sslmode="require",
     )
 

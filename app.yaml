@@ -4,5 +4,5 @@ command:
   - "app.py"
 
 env:
-  - name: "LAKEBASE_INSTANCE_NAME"
-    value: "support-tickets-db" # must match the instance/project name you created
+  - name: "DATABASE_URL"
+    value: "postgresql://mg_hw1:npg_mPMu8A7HJovZ@ep-rough-bread-d88thlsf.database.us-east-2.cloud.databricks.com/databricks_postgres?sslmode=require"
